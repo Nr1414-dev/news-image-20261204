@@ -104,6 +104,9 @@ def copy_and_verify(src, dst, src_size, src_sha):
     if os.path.isdir(dst):
         raise IsADirectoryError("destination is a directory: %s" % dst)
     shutil.copyfile(src, dst)
+    if not os.path.isfile(dst):
+        raise ValueError("destination is not a regular file after copy: %s"
+                         % dst)
     os.chmod(dst, 0o644)  # file this process created; never a directory
     dst_size = os.path.getsize(dst)
     if dst_size == 0:
@@ -121,7 +124,7 @@ def copy_and_verify(src, dst, src_size, src_sha):
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
     src = os.path.join(here, "entry.png")
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     dst = os.path.join(out_dir, "entry.png")
     src_size, src_sha = validate_source(src)
     prepare_output_dir(out_dir)
